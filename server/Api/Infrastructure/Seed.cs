@@ -1,43 +1,56 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace AviatZayav.Api.Infrastructure;
 
-/// <summary>Начальное наполнение новой базы: учебные пользователи и справочник услуг.</summary>
+/// <summary>
+/// Начальное наполнение базы: сотрудник, бухгалтер и справочник услуг.
+/// Студентов в базе не создаём: они входят через API электронной приёмной.
+/// </summary>
 static class Seed
 {
     public static void Fill(Database db, string password)
     {
-        if (db.Users.Any()) return;
+        RemoveLocalStudents(db);
+        if (db.Users.Any(x => x.Role != "student")) return;
 
-        var group = new StudyGroup { Code = "ИСП-ДЕМО" };
-
-        User Add(string login, string name, string role, string? code = null)
+        void Add(string login, string name, string role)
         {
-            var u = new User { Login = login, Name = name, Role = role, ApplicantId = code, Group = code != null ? group : null };
+            var u = new User { Login = login, Name = name, Role = role };
             u.Hash = new PasswordHasher<User>().HashPassword(u, password);
             db.Add(u);
-            return u;
         }
 
-        var a = Add("student", "Иванов Иван Иванович", "student", "A-104");
-        Add("other", "Петрова Анна Игоревна", "student", "A-105");
-        Add("applicant", "Орлов Никита Олегович", "student", "A-106");
-        var teacher = Add("staff", "Соколова Елена Андреевна", "staff");
+        Add("staff", "Соколова Елена Андреевна", "staff");
         Add("finance", "Крылов Олег Петрович", "finance");
 
-        foreach (var subject in new[] { "Базы данных", "Программирование" })
-            db.Add(new Grade
-            {
-                Student = a,
-                Lesson = new Lesson { Teacher = teacher, Group = group, Subject = subject, Semester = 1 },
-                Mark = subject == "Базы данных" ? 4 : 5
-            });
-
-        db.Services.AddRange(
-            new Service { Id = 1, Title = "Академическая стипендия", Requirement = "Итоговые оценки за семестр 1 берутся из ведомости." },
-            new Service { Id = 2, Title = "Социальная стипендия", Requirement = "Приложите действующую справку о праве на социальную стипендию." },
-            new Service { Id = 3, Title = "Материальная помощь", Requirement = "Опишите причину и приложите подтверждающий документ." });
+        if (!db.Services.Any())
+            db.Services.AddRange(
+                new Service { Id = 1, Title = "Академическая стипендия", Requirement = "Сотрудник сверит итоговые оценки за семестр по ведомости." },
+                new Service { Id = 2, Title = "Социальная стипендия", Requirement = "Приложите действующую справку о праве на социальную стипендию." },
+                new Service { Id = 3, Title = "Материальная помощь", Requirement = "Опишите причину и приложите подтверждающий документ." });
 
         db.SaveChanges();
+    }
+
+    /// <summary>
+    /// Удаляет демонстрационных студентов с локальным паролем (student, other, applicant)
+    /// вместе с их заявлениями из баз, созданных прежними версиями.
+    /// </summary>
+    static void RemoveLocalStudents(Database db)
+    {
+        var ids = db.Users.Where(x => x.Role == "student" && x.Hash != "").Select(x => x.Id).ToList();
+        if (ids.Count == 0) return;
+
+        var requests = db.Requests.Where(r => ids.Contains(r.StudentId));
+        db.Payments.Where(p => requests.Any(r => r.Id == p.Award.RequestId)).ExecuteDelete();
+        db.Awards.Where(a => requests.Any(r => r.Id == a.RequestId)).ExecuteDelete();
+        db.Notices.Where(n => ids.Contains(n.StudentId)).ExecuteDelete();
+        db.History.Where(h => requests.Any(r => r.Id == h.RequestId)).ExecuteDelete();
+        db.Files.Where(f => requests.Any(r => r.Id == f.RequestId)).ExecuteDelete();
+        db.Audit.Where(a => requests.Any(r => r.Id == a.RequestId)).ExecuteDelete();
+        requests.ExecuteDelete();
+        db.Grades.Where(g => ids.Contains(g.StudentId)).ExecuteDelete();
+        db.Users.Where(u => ids.Contains(u.Id)).ExecuteDelete();
     }
 }

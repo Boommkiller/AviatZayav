@@ -32,7 +32,7 @@ public class NotificationsController : PortalController
             applications = ApplicationList(null, null, null, null, 1),
             payments = PaymentList(u),
             unread = Db.Notices.Count(x => x.StudentId == u.Id && !x.Read),
-            registry = Registry.Mode
+            registry = "API студентов"
         };
     }
 }
