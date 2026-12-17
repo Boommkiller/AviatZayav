@@ -40,8 +40,31 @@ builder.Services.AddRateLimiter(o =>
 });
 builder.Services.AddSwaggerGen(o =>
 {
-    o.SwaggerDoc("v1", new() { Title = "AviatZayav", Version = "v1" });
-    o.AddSecurityDefinition("Bearer", new() { Type = SecuritySchemeType.Http, Scheme = "bearer" });
+    o.SwaggerDoc("v1", new()
+    {
+        Title = "AviatZayav — стипендии и материальная помощь",
+        Version = "v1",
+        Description = """
+            REST API системы Permaviat: подача заявлений на академическую и социальную стипендию и материальную помощь,
+            решение сотрудника, начисление и выплата.
+
+            **Как начать:** выполните `POST /api/v1/auth/login`, скопируйте `token` из ответа, нажмите **Authorize** и вставьте его.
+            Студент входит по email и паролю электронной приёмной, сотрудник — `staff`, бухгалтер — `finance`.
+
+            **Роли:** student — свои заявления и выплаты; staff — рассмотрение заявлений; finance — назначения и выплаты.
+
+            **Ошибки** приходят в виде `{ code, message, field, traceId }`; `traceId` нужен для поиска в журнале сервера.
+            """
+    });
+    o.AddSecurityDefinition("Bearer", new()
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        Description = "Токен из ответа POST /api/v1/auth/login (без слова Bearer). Сессия действует 2 часа."
+    });
+    o.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "Api.xml"), includeControllerXmlComments: true);
+
+    o.DocumentFilter<SwaggerTagOrder>();
     o.AddSecurityRequirement(new OpenApiSecurityRequirement
     {
         [new() { Reference = new() { Type = ReferenceType.SecurityScheme, Id = "Bearer" } }] = Array.Empty<string>()

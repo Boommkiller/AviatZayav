@@ -3,7 +3,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AviatZayav.Api.Controllers;
 
-/// <summary>Назначения, начисления и подтверждение учебных выплат.</summary>
+/// <summary>Назначения после одобрения, начисления по периодам и подтверждение учебных выплат (в банк ничего не отправляется).</summary>
+[Tags("Выплаты")]
 [Route("api/v1")]
 public class FinanceController : PortalController
 {
@@ -11,6 +12,10 @@ public class FinanceController : PortalController
         Db.Awards.Include(x => x.Request).ThenInclude(x => x.Service)
                  .Include(x => x.Request).ThenInclude(x => x.Student);
 
+    /// <summary>Назначения (одобренные заявления) для бухгалтера.</summary>
+    /// <response code="200">Назначения: сумма, период, студент, услуга.</response>
+    /// <response code="401">Нет сессии или она истекла — выполните вход заново.</response>
+    /// <response code="403">Недостаточно прав (доступно: finance).</response>
     [HttpGet("awards")]
     public object Awards()
     {
@@ -20,6 +25,16 @@ public class FinanceController : PortalController
             .ToList();
     }
 
+    /// <summary>Начислить выплату по назначению.</summary>
+    /// <remarks>Стипендия начисляется за месяц, в который попадает period; материальная помощь — один раз на дату назначения. Перед начислением проверяется последний подтверждённый статус студента.</remarks>
+    /// <param name="id">Номер назначения.</param>
+    /// <param name="form">Дата внутри периода назначения.</param>
+    /// <response code="200">Начисление создано, студент получил уведомление.</response>
+    /// <response code="400">Дата вне периода назначения.</response>
+    /// <response code="401">Нет сессии или она истекла — выполните вход заново.</response>
+    /// <response code="403">Нет прав или студент больше не числится в техникуме.</response>
+    /// <response code="404">Назначение не найдено.</response>
+    /// <response code="409">За этот период уже начислено.</response>
     [HttpPost("awards/{id:int}/payments")]
     public async Task<object> Accrue(int id, PeriodForm form)
     {
@@ -39,9 +54,20 @@ public class FinanceController : PortalController
         return new { p.Id };
     }
 
+    /// <summary>Выплаты: студент видит свои, бухгалтер — реестр всех.</summary>
+    /// <response code="200">Выплаты со статусом Начислено или Выплачено.</response>
+    /// <response code="401">Нет сессии или она истекла — выполните вход заново.</response>
+    /// <response code="403">Недостаточно прав (доступно: student, finance).</response>
     [HttpGet("payments")]
     public object Payments() => PaymentList(Me("student", "finance"));
 
+    /// <summary>Подтвердить учебную выплату (статус «Выплачено»).</summary>
+    /// <param name="id">Номер выплаты.</param>
+    /// <response code="200">Выплата подтверждена, студент получил уведомление.</response>
+    /// <response code="401">Нет сессии или она истекла — выполните вход заново.</response>
+    /// <response code="403">Недостаточно прав (доступно: finance).</response>
+    /// <response code="404">Выплата не найдена.</response>
+    /// <response code="409">Уже выплачено.</response>
     [HttpPost("payments/{id:int}/confirm")]
     public object Pay(int id)
     {

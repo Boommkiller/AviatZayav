@@ -4,10 +4,22 @@ using System.Security.Cryptography;
 
 namespace AviatZayav.Api.Controllers;
 
-/// <summary>Вложения к заявлению: загрузка скана и просмотр.</summary>
+/// <summary>Бланки заявлений техникума (.docx) и сканы, приложенные к заявлению.</summary>
+[Tags("Документы и бланки")]
 [Route("api/v1")]
 public class DocumentsController : PortalController
 {
+    /// <summary>Приложить скан к черновику или заявлению на доработке.</summary>
+    /// <remarks>Только JPG или PNG до 5 МБ; формат проверяется по содержимому файла. Каждая загрузка — новая версия, при проверке используется последняя.</remarks>
+    /// <param name="id">Номер заявления.</param>
+    /// <param name="version">Текущая version заявления.</param>
+    /// <param name="file">Скан подписанного заявления.</param>
+    /// <response code="200">Файл сохранён: новая version и documentId.</response>
+    /// <response code="400">Файл не JPG/PNG или повреждён.</response>
+    /// <response code="401">Нет сессии или она истекла — выполните вход заново.</response>
+    /// <response code="404">Заявление не найдено.</response>
+    /// <response code="409">Version устарела.</response>
+    /// <response code="413">Файл больше 5 МБ.</response>
     [HttpPost("applications/{id:int}/documents"), RequestSizeLimit(5500000)]
     public async Task<object> Upload(int id, int version, IFormFile file)
     {
@@ -42,7 +54,12 @@ public class DocumentsController : PortalController
         return new { r.Id, r.Version, documentId = doc.Id };
     }
 
-    /// <summary>Бланк заявления (.docx), заполненный данными студента и основанием из черновика.</summary>
+    /// <summary>Скачать бланк заявления (.docx), заполненный данными студента.</summary>
+    /// <remarks>Подставляются ФИО, группа, сегодняшняя дата, выбранная категория (социальная стипендия) или причина (материальная помощь). Студент печатает бланк, подписывает и прикладывает скан. Для академической стипендии бланк не нужен.</remarks>
+    /// <param name="id">Номер заявления.</param>
+    /// <response code="200">Файл .docx.</response>
+    /// <response code="401">Нет сессии или она истекла — выполните вход заново.</response>
+    /// <response code="404">Заявление не найдено или бланк для этой услуги не нужен.</response>
     [HttpGet("applications/{id:int}/blank")]
     public IActionResult Blank(int id)
     {
@@ -54,6 +71,13 @@ public class DocumentsController : PortalController
         return File(bytes, ApplicationBlank.MimeType, $"Заявление_{r.Id}.docx");
     }
 
+    /// <summary>Открыть приложенный скан.</summary>
+    /// <remarks>Студент — свои файлы, сотрудник — файлы отправленных заявлений.</remarks>
+    /// <param name="id">documentId из ответа загрузки или карточки заявления.</param>
+    /// <response code="200">Изображение.</response>
+    /// <response code="401">Нет сессии или она истекла — выполните вход заново.</response>
+    /// <response code="403">Недостаточно прав (доступно: student, staff).</response>
+    /// <response code="404">Вложение не найдено.</response>
     [HttpGet("documents/{id:int}")]
     public IActionResult Download(int id)
     {
