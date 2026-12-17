@@ -1,0 +1,9 @@
+[
+  {
+    "Name": "Api + Permaviat",
+    "Projects": [
+      { "Path": "server\\Api\\Api.csproj", "Action": "Start" },
+      { "Path": "client\\Permaviat.csproj", "Action": "Start" }
+    ]
+  }
+]
