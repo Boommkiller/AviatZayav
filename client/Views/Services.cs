@@ -15,7 +15,7 @@ public partial class MainWindow{
   return Stack(H("Доступные услуги"),panel);
  }
  async Task Services(int type){
-  var list=await api.Send<List<Service>>("services");Shell("Стипендии");Page(Card(H("Выберите услугу")));
+  var list=await api.Services.List();Shell("Стипендии");Page(Card(H("Выберите услугу")));
   foreach(var s in list.Where(x=>type<0||x.Id!=3))Body.Children.Add(Card(Split(Stack(H(s.Title),Txt(s.Requirement)),Btn("Подать заявление →",()=>Form(s.Id)))));
  }
 }

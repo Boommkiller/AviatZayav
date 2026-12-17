@@ -1,5 +1,5 @@
 using System.ComponentModel;
-namespace Permaviat;
+namespace Permaviat.Models;
 public class ViewModel:INotifyPropertyChanged {
  public event PropertyChangedEventHandler? PropertyChanged;
  string message="";

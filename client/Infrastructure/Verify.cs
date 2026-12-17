@@ -18,17 +18,17 @@ public partial class MainWindow{
   Snapshot("login");
   int id=0;
   foreach(var login in new[]{"student","staff","finance","student"}){
-   var s=await api.Send<Session>("auth/login",new{login,password="Demo-2026!"});api.Authorize(s.Token);vm.Role=s.User.Role;vm.Name=s.User.Name;
+   var s=await api.Auth.Login(login,"Demo-2026!");vm.Role=s.User.Role;vm.Name=s.User.Name;
    await Landing();Snapshot(id!=0&&login=="student"?"result":login);
    if(login=="student"){
     if(id==0){
-     var a=await SaveDraft(3,"Учебный пример. Замена учебников после затопления.",null);
+     var a=await api.Applications.SaveDraft(3,"Учебный пример. Замена учебников после затопления.",null);
      id=a.Id;
-     a=await api.Upload(a,Path.Combine(path,"login.png"));
-     await api.Send<Change>($"applications/{id}/submit",new{a.Version});
+     a=await api.Applications.Upload(a,Path.Combine(path,"login.png"));
+     await api.Applications.Submit(a);
      await Details(id);Snapshot("manual");
     }else{
-     var board=await api.Send<Dashboard>("dashboard");
+     var board=await api.Notifications.Dashboard();
      if(board.Payments.Count==0||board.Unread==0)throw new InvalidOperationException("Dashboard mismatch");
      Snapshot("wide",1510,960);
     }
@@ -36,14 +36,14 @@ public partial class MainWindow{
     await Messages();await Services(-1);await Cases();await Payments();
    }
    if(login=="staff"){
-    var row=(await api.Send<Details>($"applications/{id}")).Item;
+    var row=(await api.Applications.Get(id)).Item;
     if(row.Check!="Ручная проверка")throw new InvalidOperationException("Manual fallback missing");
     await Details(id);Snapshot("decision");
-    await api.Send<object>($"applications/{id}/decision",new{row.Version,state="Одобрено",comment="Учебный пример",amount=12500,start="2026-12-15",end="2026-12-15"});
+    await api.Applications.Decide(id,row.Version,"Одобрено","Учебный пример",12500,new DateOnly(2026,12,15),new DateOnly(2026,12,15));
    }
    if(login=="finance"){
-    var a=(await api.Send<List<Award>>("awards")).First(x=>x.RequestId==id);
-    await api.Send<object>($"awards/{a.Id}/payments",new{period=a.Start});
+    var a=(await api.Finance.Awards()).First(x=>x.RequestId==id);
+    await api.Finance.Accrue(a.Id,a.Start);
     await Payments();Snapshot("registry");
    }
    await ProfilePage();await Logout();

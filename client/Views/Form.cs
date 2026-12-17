@@ -4,7 +4,7 @@ using Microsoft.Win32;
 namespace Permaviat;
 public partial class MainWindow {
  async Task Form(int id,Case? existing=null){
-  var service=await api.Send<Service>($"services/{id}/requirements");
+  var service=await api.Services.Requirements(id);
   Shell(id==3?"Материальная помощь":"Стипендии");
   var reason=new TextBox{Text=existing?.Reason??"",Height=105,TextWrapping=TextWrapping.Wrap,MaxLength=1500,AcceptsReturn=true};
   var hint=Txt(existing==null?"Файл не выбран":"Без замены сохраняется последнее вложение.",14,Muted);
@@ -19,9 +19,9 @@ public partial class MainWindow {
   Change? draft=existing==null?null:new(existing.Id,existing.Version,null);
   async Task Save(bool submit){
    if(string.IsNullOrWhiteSpace(reason.Text))throw new InvalidOperationException("Укажите основание.");
-   draft=await SaveDraft(id,reason.Text,draft);
-   if(file!=null){draft=await api.Upload(draft,file);file=null;hint.Text="Документ загружен";}
-   if(submit)await api.Send<Change>($"applications/{draft.Id}/submit",new{draft.Version});
+   draft=await api.Applications.SaveDraft(id,reason.Text,draft);
+   if(file!=null){draft=await api.Applications.Upload(draft,file);file=null;hint.Text="Документ загружен";}
+   if(submit)await api.Applications.Submit(draft);
    await Details(draft.Id);
   }
   pane.Children.Add(Row(Btn("Отправить заявление",()=>Save(true)),Link("Сохранить черновик",()=>Save(false)),Link("К заявлениям",Cases)));
