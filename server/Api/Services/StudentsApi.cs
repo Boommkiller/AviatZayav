@@ -19,6 +19,11 @@ public class StudentsApi(HttpClient http, IConfiguration cfg)
 {
     public const string DefaultBaseUrl = "https://lx7dfnh2-5080.euw.devtunnels.ms";
 
+    /// <summary>Демо-режим: студенты берутся из DemoStudents, внешняя система не нужна.</summary>
+    public bool Demo => string.Equals(cfg["StudentsApi:Mode"], "Demo", StringComparison.OrdinalIgnoreCase);
+
+    string DemoPassword => cfg["DemoPassword"] ?? "Demo-2026!";
+
     Uri Root
     {
         get
@@ -34,6 +39,7 @@ public class StudentsApi(HttpClient http, IConfiguration cfg)
     /// <summary>Вход по email и паролю. null — неверные данные.</summary>
     public async Task<ExternalLogin?> Login(string email, string password)
     {
+        if (Demo) return DemoStudents.Login(email, password, DemoPassword);
         using var response = await Send(HttpMethod.Post, "/api/Auth/login", null, JsonContent.Create(new { email, password }));
         if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized) return null;
         if (response.StatusCode == HttpStatusCode.Forbidden) throw new Fault(403, "Учётная запись в электронной приёмной заблокирована.");
@@ -45,6 +51,7 @@ public class StudentsApi(HttpClient http, IConfiguration cfg)
     /// <summary>Актуальные данные пользователя по его токену. null — токен истёк.</summary>
     public async Task<ExternalUser?> Me(string token)
     {
+        if (Demo) return DemoStudents.Me(token);
         using var response = await Send(HttpMethod.Get, "/api/Auth/me", token);
         if (response.StatusCode == HttpStatusCode.Unauthorized) return null;
         if (!response.IsSuccessStatusCode) throw Unavailable();
@@ -54,6 +61,7 @@ public class StudentsApi(HttpClient http, IConfiguration cfg)
     /// <summary>Название группы. Требует служебный токен StudentsApi:ServiceToken (роль Officer или Admin).</summary>
     public async Task<string?> GroupName(int applicantId)
     {
+        if (Demo) return DemoStudents.GroupName(applicantId);
         if (cfg["StudentsApi:ServiceToken"] is not { Length: > 0 } token) return null;
         try
         {

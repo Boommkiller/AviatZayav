@@ -44,12 +44,13 @@ await new Promise(r => mock.listen(0, '127.0.0.1', r));
 
 // ---------- Вызовы API AviatZayav ----------
 const url = ui ? 'http://127.0.0.1:51888' : 'http://127.0.0.1:51889';
+let base = url; // сервер, к которому обращается call()
 async function call(path, token = '', data, status = 200, method, raw = false) {
   const headers = { Authorization: 'Bearer ' + token };
   let payload;
   if (data instanceof FormData) payload = data;
   else if (data !== undefined) { payload = JSON.stringify(data); headers['Content-Type'] = 'application/json'; }
-  const res = await fetch(url + '/api/v1/' + path, { method: method ?? (data !== undefined ? 'POST' : 'GET'), headers, body: payload });
+  const res = await fetch(base + '/api/v1/' + path, { method: method ?? (data !== undefined ? 'POST' : 'GET'), headers, body: payload });
   const buf = Buffer.from(await res.arrayBuffer());
   assert.equal(res.status, status, `${path}: ${buf.toString().slice(0, 300)}`);
   return raw ? buf : JSON.parse(buf.toString() || 'null');
@@ -134,6 +135,30 @@ async function test() {
   console.log('PASS academic manual check and logout');
 }
 
+// Демо-режим приёмной: отдельный сервер с StudentsApi__Mode=Demo, внешний API не нужен
+async function demoTest(env) {
+  base = 'http://127.0.0.1:51887';
+  const dir = mkdtempSync(join(tmpdir(), 'aviat-demo-'));
+  const demo = spawn('dotnet', ['server/Api/bin/Debug/net8.0/Api.dll', '--urls', base],
+    { env: { ...env, StudentsApi__Mode: 'Demo', StudentsApi__BaseUrl: 'http://127.0.0.1:9', DemoPassword: 'Demo-2026!', Storage: dir }, stdio: 'ignore' });
+  try {
+    for (let i = 0; i < 70; i++) { try { await fetch(base + '/swagger/v1/swagger.json'); break; } catch { await new Promise(r => setTimeout(r, 250)); } }
+    const t = (await call('auth/login', '', { login: 'student@demo.local', password: 'Demo-2026!' })).token;
+    await call('auth/login', '', { login: 'student@demo.local', password: 'bad' }, 401);
+    await call('auth/login', '', { login: 'applicant@demo.local', password: 'Demo-2026!' }, 403);
+    const me = await call('me', t);
+    assert.ok(me.user.name === 'Иванов Иван Иванович' && me.group === 'ИСП-21-1', JSON.stringify(me));
+    assert.equal((await call('dashboard', t)).registry, 'Демо-приёмная');
+    const a = await call('applications', t, { serviceId: 3, reason: 'затоплением квартиры' });
+    assert.equal((await call(`applications/${a.id}/submit`, t, { version: a.version })).state, 'На доработке');
+    console.log('PASS demo mode: demo student, group, refusal for applicant, status recheck');
+  } finally {
+    demo.kill(); base = url;
+    await new Promise(r => setTimeout(r, 500));
+    try { rmSync(dir, { recursive: true, force: true }); } catch { }
+  }
+}
+
 const tmp = mkdtempSync(join(tmpdir(), 'aviat-'));
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(analysis__|gigachat__|studentsapi__|connectionstrings__)/i.test(k)));
 Object.assign(env, { StudentsApi__BaseUrl: `http://127.0.0.1:${mock.address().port}`, DemoPassword: password, Storage: tmp });
@@ -162,7 +187,7 @@ try {
     clearTimeout(timer);
     if (code !== 0) throw new Error('WPF verify failed, см. docs/screens/error.txt');
     console.log('PASS WPF', out);
-  } else await test();
+  } else { await test(); await demoTest(env); }
 } catch (e) {
   console.error(e.message); exit = 1;
 } finally {
