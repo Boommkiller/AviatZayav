@@ -20,6 +20,9 @@ public class ApplicationsApi(ApiClient api)
 
     public Task<Change> Submit(Change draft) => api.Post<Change>($"applications/{draft.Id}/submit", new { draft.Version });
 
+    /// <summary>Бланк заявления (.docx), заполненный данными студента.</summary>
+    public Task<byte[]> Blank(int id) => api.Get<byte[]>($"applications/{id}/blank");
+
     public Task<byte[]> Document(int fileId) => api.Get<byte[]>($"documents/{fileId}");
 
     public Task<object> Decide(int id, int version, string state, string comment, decimal amount, DateOnly start, DateOnly end) =>

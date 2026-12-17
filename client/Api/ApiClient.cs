@@ -11,7 +11,7 @@ namespace Permaviat.Api;
 /// </summary>
 public class ApiClient
 {
-    readonly HttpClient http = new(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(25) };
+    readonly HttpClient http = new(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(90) };
 
     public AuthApi Auth { get; }
     public ServicesApi Services { get; }
