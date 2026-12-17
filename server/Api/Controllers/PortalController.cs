@@ -12,7 +12,7 @@ public abstract class PortalController : ControllerBase
 {
     protected Database Db => Get<Database>();
     protected Sessions Sessions => Get<Sessions>();
-    protected Registry Registry => Get<Registry>();
+    protected StudentsApi Students => Get<StudentsApi>();
     protected IConfiguration Config => Get<IConfiguration>();
 
     T Get<T>() where T : notnull => HttpContext.RequestServices.GetRequiredService<T>();
@@ -117,26 +117,27 @@ public abstract class PortalController : ControllerBase
 
     // ---------- Статус студента ----------
 
-    /// <summary>Сверяет статус студента в реестре и сохраняет результат; без подтверждения действие запрещено.</summary>
+    /// <summary>
+    /// Проверяет, что пользователь — студент. Если действие выполняет сам студент, статус
+    /// перепроверяется в API студентов по его токену; для сотрудника и бухгалтера используется
+    /// последний подтверждённый статус. Сбой сети не меняет сохранённый статус.
+    /// </summary>
     protected async Task ConfirmStudent(User u)
     {
-        if (string.IsNullOrWhiteSpace(u.ApplicantId)) throw new Fault(409, "Нужна привязка профиля к записи абитуриента.");
+        if (string.IsNullOrWhiteSpace(u.ApplicantId)) throw new Fault(409, "Нужна привязка профиля к записи студента.");
 
-        var checkedAt = DateTime.UtcNow;
-        var result = await Registry.Lookup(u.ApplicantId);
-        var flag = result.Flag;
-        var current = Db.Users.Where(x => x.Id == u.Id && x.ApplicantId == u.ApplicantId && (x.CheckedAt == null || x.CheckedAt < checkedAt));
+        var external = Sessions.Read(Token) == u.Id ? Sessions.ExternalToken(Token) : null;
+        if (external != null)
+        {
+            var info = await Students.Me(external)
+                       ?? throw new Fault(401, "Сессия электронной приёмной истекла. Войдите заново.");
+            u.IsStudent = info.IsStudent == true;
+            u.CheckedAt = DateTime.UtcNow;
+            u.LastAttempt = u.IsStudent == true ? "Статус подтверждён" : "Статус студента не подтверждён";
+            await Db.SaveChangesAsync();
+        }
 
-        var changed = flag.HasValue
-            ? await current.ExecuteUpdateAsync(s => s
-                .SetProperty(x => x.LastAttempt, result.Message)
-                .SetProperty(x => x.CheckedAt, checkedAt)
-                .SetProperty(x => x.IsStudent, flag))
-            : await current.ExecuteUpdateAsync(s => s
-                .SetProperty(x => x.LastAttempt, result.Message)
-                .SetProperty(x => x.CheckedAt, checkedAt));
-
-        if (changed == 0) throw new Fault(409, "Есть более свежая проверка профиля. Обновите заявку.");
-        if (flag != true) throw new Fault(flag == false ? 403 : 503, result.Message);
+        if (u.IsStudent != true)
+            throw new Fault(403, "Статус студента не подтверждён в электронной приёмной. Обратитесь в учебную часть.");
     }
 }
