@@ -4,6 +4,7 @@ using System.Windows.Media.Imaging;
 using System.IO;
 namespace Permaviat;
 public partial class MainWindow{
+ const string Student="student@demo.test";
  internal async Task Verify(string path){
   if(Environment.GetEnvironmentVariable("AVIAT_SERVER")!="http://127.0.0.1:51888")throw new InvalidOperationException("Use test server on loopback");
   void Snapshot(string name,int w=1366,int h=768){
@@ -17,10 +18,10 @@ public partial class MainWindow{
   }
   Snapshot("login");
   int id=0;
-  foreach(var login in new[]{"student","staff","finance","student"}){
+  foreach(var login in new[]{Student,"staff","finance",Student}){
    var s=await api.Auth.Login(login,"Demo-2026!");vm.Role=s.User.Role;vm.Name=s.User.Name;
-   await Landing();Snapshot(id!=0&&login=="student"?"result":login);
-   if(login=="student"){
+   await Landing();Snapshot(id!=0&&login==Student?"result":login==Student?"student":login);
+   if(login==Student){
     if(id==0){
      var a=await api.Applications.SaveDraft(3,"Учебный пример. Замена учебников после затопления.",null);
      id=a.Id;
