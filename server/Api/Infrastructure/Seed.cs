@@ -12,6 +12,7 @@ static class Seed
     public static void Fill(Database db, string password)
     {
         RemoveLocalStudents(db);
+        Services(db);
         if (db.Users.Any(x => x.Role != "student")) return;
 
         void Add(string login, string name, string role)
@@ -24,12 +25,24 @@ static class Seed
         Add("staff", "Соколова Елена Андреевна", "staff");
         Add("finance", "Крылов Олег Петрович", "finance");
 
-        if (!db.Services.Any())
-            db.Services.AddRange(
-                new Service { Id = 1, Title = "Академическая стипендия", Requirement = "Сотрудник сверит итоговые оценки за семестр по ведомости." },
-                new Service { Id = 2, Title = "Социальная стипендия", Requirement = "Приложите действующую справку о праве на социальную стипендию." },
-                new Service { Id = 3, Title = "Материальная помощь", Requirement = "Опишите причину и приложите подтверждающий документ." });
+        db.SaveChanges();
+    }
 
+    /// <summary>Справочник услуг; тексты требований обновляются и в существующей базе.</summary>
+    static void Services(Database db)
+    {
+        var items = new[]
+        {
+            new Service { Id = 1, Title = "Академическая стипендия", Requirement = "Сотрудник сверит итоговые оценки за семестр по ведомости." },
+            new Service { Id = 2, Title = "Социальная стипендия", Requirement = "Выберите категорию, скачайте бланк заявления, подпишите его и приложите скан. Подтверждающие документы передайте в учебную часть." },
+            new Service { Id = 3, Title = "Материальная помощь", Requirement = "Укажите причину, скачайте бланк заявления, подпишите его и приложите скан." }
+        };
+        foreach (var item in items)
+        {
+            var current = db.Services.Find(item.Id);
+            if (current == null) db.Services.Add(item);
+            else { current.Title = item.Title; current.Requirement = item.Requirement; }
+        }
         db.SaveChanges();
     }
 
