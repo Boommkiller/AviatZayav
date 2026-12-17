@@ -1,5 +1,5 @@
 # Клиент Permaviat
-Откройте в Visual Studio 2022 файл AviatZayav/AviatZayav.sln, выберите «Api + Permaviat» и нажмите F5. Для общего запуска разместите папки AviatZayav (ветка oskar) и AviatClient (ветка pavel) рядом. Требуются .NET 8, WPF и ASP.NET Core. Отдельно клиент запускается из client/Permaviat.csproj при работающем сервере.
+Откройте в Visual Studio 2022 файл AviatZayav.sln, выберите «Api + Permaviat» и нажмите F5. Требуются .NET 8, WPF и ASP.NET Core. Отдельно клиент запускается из client/Permaviat.csproj при работающем сервере.
 
 Профиль Permaviat подключается к http://127.0.0.1:5188. Для другой машины в профиле отладки укажите в AVIAT_SERVER HTTPS-адрес сервера без /api/v1. Сертификат должен быть доверенным и соответствовать имени хоста. Не отключайте проверку сертификатов.
 Учебные профили student, staff, finance. Пароль стенда Demo-2026! при первом создании базы. Использовать только вымышленные файлы до 5 МБ.

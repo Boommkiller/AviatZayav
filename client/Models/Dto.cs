@@ -1,4 +1,4 @@
-namespace Permaviat;
+namespace Permaviat.Models;
 public record User(string Role,string Name,string Login,string? ApplicantId);
 public record Session(string Token,User User);
 public record Service(int Id,string Title,string Requirement);

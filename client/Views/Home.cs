@@ -3,7 +3,7 @@ using System.Windows.Controls;
 namespace Permaviat;
 public partial class MainWindow{
  async Task Home(){
-  var d=await api.Send<Dashboard>("dashboard");vm.Unread=d.Unread;Shell("Главная");
+  var d=await api.Notifications.Dashboard();vm.Unread=d.Unread;Shell("Главная");
   var pay=d.Payments.FirstOrDefault();
   var money=Stack(Split(H("Мои выплаты"),Link("Все выплаты →",Payments)));
   if(pay!=null){

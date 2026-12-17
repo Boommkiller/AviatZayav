@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 namespace Permaviat;
 public partial class MainWindow:Window {
- readonly Api api=new();
+ readonly ApiClient api=new();
  readonly ViewModel vm=new();
  public MainWindow(){
   InitializeComponent();DataContext=vm;LoginPage();
