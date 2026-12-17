@@ -1,246 +1,20 @@
 {
   "openapi": "3.0.1",
   "info": {
-    "title": "AviatZayav",
+    "title": "AviatZayav — стипендии и материальная помощь",
+    "description": "REST API системы Permaviat: подача заявлений на академическую и социальную стипендию и материальную помощь,\nрешение сотрудника, начисление и выплата.\n\n**Как начать:** выполните `POST /api/v1/auth/login`, скопируйте `token` из ответа, нажмите **Authorize** и вставьте его.\nСтудент входит по email и паролю электронной приёмной, сотрудник — `staff`, бухгалтер — `finance`.\n\n**Роли:** student — свои заявления и выплаты; staff — рассмотрение заявлений; finance — назначения и выплаты.\n\n**Ошибки** приходят в виде `{ code, message, field, traceId }`; `traceId` нужен для поиска в журнале сервера.",
     "version": "v1"
   },
   "paths": {
-    "/api/v1/applications": {
-      "get": {
-        "tags": [
-          "Applications"
-        ],
-        "parameters": [
-          {
-            "name": "number",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "state",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "service",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "date",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "default": 1
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Applications"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DraftForm"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DraftForm"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/DraftForm"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/applications/{id}": {
-      "get": {
-        "tags": [
-          "Applications"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      },
-      "patch": {
-        "tags": [
-          "Applications"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DraftForm"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DraftForm"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/DraftForm"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/applications/{id}/submit": {
-      "post": {
-        "tags": [
-          "Applications"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VersionForm"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VersionForm"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/VersionForm"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/applications/{id}/decision": {
-      "post": {
-        "tags": [
-          "Applications"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DecisionForm"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DecisionForm"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/DecisionForm"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
     "/api/v1/auth/login": {
       "post": {
         "tags": [
-          "Auth"
+          "Вход и профиль"
         ],
+        "summary": "Вход в систему.",
+        "description": "Студент указывает в поле login свой email и пароль электронной приёмной — сервер проверяет их во внешнем API и пускает только зачисленных студентов (isStudent = true). Сотрудник входит логином staff, бухгалтер — finance. Токен из ответа вставьте в Authorize. Не более 30 попыток в минуту.",
         "requestBody": {
+          "description": "Логин (email студента или логин сотрудника) и пароль.",
           "content": {
             "application/json": {
               "schema": {
@@ -261,7 +35,19 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Вход выполнен: token — токен сессии на 2 часа, user — данные пользователя."
+          },
+          "401": {
+            "description": "Неверный логин, email или пароль."
+          },
+          "403": {
+            "description": "Учётная запись не является студентом техникума или заблокирована."
+          },
+          "429": {
+            "description": "Слишком много попыток входа, повторите через минуту."
+          },
+          "503": {
+            "description": "API электронной приёмной недоступен."
           }
         }
       }
@@ -269,11 +55,12 @@
     "/api/v1/auth/logout": {
       "post": {
         "tags": [
-          "Auth"
+          "Вход и профиль"
         ],
+        "summary": "Выход: завершает текущую сессию.",
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Сессия завершена."
           }
         }
       }
@@ -281,11 +68,15 @@
     "/api/v1/me": {
       "get": {
         "tags": [
-          "Auth"
+          "Вход и профиль"
         ],
+        "summary": "Профиль текущего пользователя: данные, группа и итоговые оценки.",
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Профиль."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
           }
         }
       }
@@ -293,11 +84,15 @@
     "/api/v1/services": {
       "get": {
         "tags": [
-          "Auth"
+          "Вход и профиль"
         ],
+        "summary": "Список услуг: академическая стипендия (1), социальная стипендия (2), материальная помощь (3).",
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Услуги с требованиями к заявлению."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
           }
         }
       }
@@ -305,12 +100,14 @@
     "/api/v1/services/{id}/requirements": {
       "get": {
         "tags": [
-          "Auth"
+          "Вход и профиль"
         ],
+        "summary": "Требования к заявлению по выбранной услуге.",
         "parameters": [
           {
             "name": "id",
             "in": "path",
+            "description": "Номер услуги: 1, 2 или 3.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -320,7 +117,149 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Услуга и текст требований."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
+          },
+          "404": {
+            "description": "Услуга не найдена."
+          }
+        }
+      }
+    },
+    "/api/v1/awards": {
+      "get": {
+        "tags": [
+          "Выплаты"
+        ],
+        "summary": "Назначения (одобренные заявления) для бухгалтера.",
+        "responses": {
+          "200": {
+            "description": "Назначения: сумма, период, студент, услуга."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
+          },
+          "403": {
+            "description": "Недостаточно прав (доступно: finance)."
+          }
+        }
+      }
+    },
+    "/api/v1/awards/{id}/payments": {
+      "post": {
+        "tags": [
+          "Выплаты"
+        ],
+        "summary": "Начислить выплату по назначению.",
+        "description": "Стипендия начисляется за месяц, в который попадает period; материальная помощь — один раз на дату назначения. Перед начислением проверяется последний подтверждённый статус студента.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Номер назначения.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Дата внутри периода назначения.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeriodForm"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeriodForm"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeriodForm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Начисление создано, студент получил уведомление."
+          },
+          "400": {
+            "description": "Дата вне периода назначения."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
+          },
+          "403": {
+            "description": "Нет прав или студент больше не числится в техникуме."
+          },
+          "404": {
+            "description": "Назначение не найдено."
+          },
+          "409": {
+            "description": "За этот период уже начислено."
+          }
+        }
+      }
+    },
+    "/api/v1/payments": {
+      "get": {
+        "tags": [
+          "Выплаты"
+        ],
+        "summary": "Выплаты: студент видит свои, бухгалтер — реестр всех.",
+        "responses": {
+          "200": {
+            "description": "Выплаты со статусом Начислено или Выплачено."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
+          },
+          "403": {
+            "description": "Недостаточно прав (доступно: student, finance)."
+          }
+        }
+      }
+    },
+    "/api/v1/payments/{id}/confirm": {
+      "post": {
+        "tags": [
+          "Выплаты"
+        ],
+        "summary": "Подтвердить учебную выплату (статус «Выплачено»).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Номер выплаты.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Выплата подтверждена, студент получил уведомление."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
+          },
+          "403": {
+            "description": "Недостаточно прав (доступно: finance)."
+          },
+          "404": {
+            "description": "Выплата не найдена."
+          },
+          "409": {
+            "description": "Уже выплачено."
           }
         }
       }
@@ -328,12 +267,15 @@
     "/api/v1/applications/{id}/documents": {
       "post": {
         "tags": [
-          "Documents"
+          "Документы и бланки"
         ],
+        "summary": "Приложить скан к черновику или заявлению на доработке.",
+        "description": "Только JPG или PNG до 5 МБ; формат проверяется по содержимому файла. Каждая загрузка — новая версия, при проверке используется последняя.",
         "parameters": [
           {
             "name": "id",
             "in": "path",
+            "description": "Номер заявления.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -343,6 +285,7 @@
           {
             "name": "version",
             "in": "query",
+            "description": "Текущая version заявления.",
             "schema": {
               "type": "integer",
               "format": "int32"
@@ -371,7 +314,22 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Файл сохранён: новая version и documentId."
+          },
+          "400": {
+            "description": "Файл не JPG/PNG или повреждён."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
+          },
+          "404": {
+            "description": "Заявление не найдено."
+          },
+          "409": {
+            "description": "Version устарела."
+          },
+          "413": {
+            "description": "Файл больше 5 МБ."
           }
         }
       }
@@ -379,12 +337,15 @@
     "/api/v1/applications/{id}/blank": {
       "get": {
         "tags": [
-          "Documents"
+          "Документы и бланки"
         ],
+        "summary": "Скачать бланк заявления (.docx), заполненный данными студента.",
+        "description": "Подставляются ФИО, группа, сегодняшняя дата, выбранная категория (социальная стипендия) или причина (материальная помощь). Студент печатает бланк, подписывает и прикладывает скан. Для академической стипендии бланк не нужен.",
         "parameters": [
           {
             "name": "id",
             "in": "path",
+            "description": "Номер заявления.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -394,7 +355,13 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Файл .docx."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
+          },
+          "404": {
+            "description": "Заявление не найдено или бланк для этой услуги не нужен."
           }
         }
       }
@@ -402,12 +369,15 @@
     "/api/v1/documents/{id}": {
       "get": {
         "tags": [
-          "Documents"
+          "Документы и бланки"
         ],
+        "summary": "Открыть приложенный скан.",
+        "description": "Студент — свои файлы, сотрудник — файлы отправленных заявлений.",
         "parameters": [
           {
             "name": "id",
             "in": "path",
+            "description": "documentId из ответа загрузки или карточки заявления.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -417,32 +387,168 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Изображение."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
+          },
+          "403": {
+            "description": "Недостаточно прав (доступно: student, staff)."
+          },
+          "404": {
+            "description": "Вложение не найдено."
           }
         }
       }
     },
-    "/api/v1/awards": {
+    "/api/v1/applications": {
       "get": {
         "tags": [
-          "Finance"
+          "Заявления"
+        ],
+        "summary": "Список заявлений с фильтрами (по 100 на страницу).",
+        "description": "Студент видит только свои заявления, сотрудник — все, кроме черновиков.",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "query",
+            "description": "Номер заявления.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "Статус: Черновик, На доработке, На рассмотрении, Одобрено, Отклонено.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "service",
+            "in": "query",
+            "description": "Номер услуги: 1, 2 или 3.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "Дата подачи (ГГГГ-ММ-ДД).",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Номер страницы, с 1.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          }
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Заявления, новые сверху."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
+          },
+          "403": {
+            "description": "Недостаточно прав (доступно: student, staff)."
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Заявления"
+        ],
+        "summary": "Создать черновик заявления (только студент).",
+        "description": "Для социальной стипендии первая строка основания — «Категория: …» (одна из категорий бланка). Для материальной помощи основание — причина обращения, она попадёт в бланк.",
+        "requestBody": {
+          "description": "Услуга и основание (до 1500 символов). Поле version не нужно.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftForm"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftForm"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftForm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Черновик создан: id и version — их нужно передавать в следующих запросах."
+          },
+          "400": {
+            "description": "Не выбрана услуга или пустое основание."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
+          },
+          "403": {
+            "description": "Недостаточно прав (доступно: student)."
           }
         }
       }
     },
-    "/api/v1/awards/{id}/payments": {
-      "post": {
+    "/api/v1/applications/{id}": {
+      "get": {
         "tags": [
-          "Finance"
+          "Заявления"
         ],
+        "summary": "Карточка заявления: данные, история статусов, вложения и оценки студента.",
         "parameters": [
           {
             "name": "id",
             "in": "path",
+            "description": "Номер заявления.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Карточка заявления."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
+          },
+          "404": {
+            "description": "Заявление не найдено или недоступно."
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Заявления"
+        ],
+        "summary": "Изменить основание в черновике или заявлении на доработке.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Номер заявления.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -451,52 +557,56 @@
           }
         ],
         "requestBody": {
+          "description": "Та же услуга, новое основание и текущая version.",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PeriodForm"
+                "$ref": "#/components/schemas/DraftForm"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/PeriodForm"
+                "$ref": "#/components/schemas/DraftForm"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/PeriodForm"
+                "$ref": "#/components/schemas/DraftForm"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Сохранено, возвращена новая version."
+          },
+          "400": {
+            "description": "Нельзя сменить услугу или пустое основание."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
+          },
+          "404": {
+            "description": "Заявление не найдено."
+          },
+          "409": {
+            "description": "Version устарела или заявление уже не редактируется."
           }
         }
       }
     },
-    "/api/v1/payments": {
-      "get": {
-        "tags": [
-          "Finance"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/payments/{id}/confirm": {
+    "/api/v1/applications/{id}/submit": {
       "post": {
         "tags": [
-          "Finance"
+          "Заявления"
         ],
+        "summary": "Отправить заявление на проверку.",
+        "description": "Сервер перепроверяет статус студента в API приёмной. Академическая стипендия уходит сотруднику для сверки по ведомости. Для социальной стипендии и материальной помощи последний скан проверяет GigaChat: при ошибке оформления (нет подписи, категории, причины, не тот бланк) заявление возвращается на доработку, иначе уходит сотруднику. Без файла — сразу на доработку.",
         "parameters": [
           {
             "name": "id",
             "in": "path",
+            "description": "Номер заявления.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -504,9 +614,105 @@
             }
           }
         ],
+        "requestBody": {
+          "description": "Текущая version заявления.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionForm"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionForm"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionForm"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Результат: state (На рассмотрении / На доработке), check (вид проверки) и message (пояснение)."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
+          },
+          "403": {
+            "description": "Статус студента не подтверждён в электронной приёмной."
+          },
+          "404": {
+            "description": "Заявление не найдено."
+          },
+          "409": {
+            "description": "Version устарела или заявление уже отправлено."
+          },
+          "503": {
+            "description": "API электронной приёмной недоступен."
+          }
+        }
+      }
+    },
+    "/api/v1/applications/{id}/decision": {
+      "post": {
+        "tags": [
+          "Заявления"
+        ],
+        "summary": "Решение сотрудника по заявлению «На рассмотрении».",
+        "description": "state: Одобрено, Отклонено или На доработке; comment обязателен. При одобрении нужны amount (до 2 знаков после запятой) и период start–end; для материальной помощи это разовая выплата на дату start. Одобрение создаёт назначение для бухгалтера.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Номер заявления.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Решение, комментарий, сумма, период и текущая version.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionForm"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionForm"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionForm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Решение сохранено."
+          },
+          "400": {
+            "description": "Неверная сумма или период."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
+          },
+          "403": {
+            "description": "Недостаточно прав (доступно: staff)."
+          },
+          "404": {
+            "description": "Заявление не найдено."
+          },
+          "409": {
+            "description": "Version устарела или переход недоступен."
           }
         }
       }
@@ -514,11 +720,18 @@
     "/api/v1/notifications": {
       "get": {
         "tags": [
-          "Notifications"
+          "Уведомления и главная"
         ],
+        "summary": "Уведомления студента, новые сверху.",
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Уведомления."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
+          },
+          "403": {
+            "description": "Недостаточно прав (доступно: student)."
           }
         }
       }
@@ -526,12 +739,14 @@
     "/api/v1/notifications/{id}/read": {
       "patch": {
         "tags": [
-          "Notifications"
+          "Уведомления и главная"
         ],
+        "summary": "Отметить уведомление прочитанным.",
         "parameters": [
           {
             "name": "id",
             "in": "path",
+            "description": "Номер уведомления.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -541,7 +756,16 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Отмечено."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
+          },
+          "403": {
+            "description": "Недостаточно прав (доступно: student)."
+          },
+          "404": {
+            "description": "Уведомление не найдено."
           }
         }
       }
@@ -549,11 +773,18 @@
     "/api/v1/dashboard": {
       "get": {
         "tags": [
-          "Notifications"
+          "Уведомления и главная"
         ],
+        "summary": "Сводка для главной страницы студента: заявления, выплаты, число непрочитанных уведомлений.",
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Сводка."
+          },
+          "401": {
+            "description": "Нет сессии или она истекла — выполните вход заново."
+          },
+          "403": {
+            "description": "Недостаточно прав (доступно: student)."
           }
         }
       }
@@ -566,87 +797,106 @@
         "properties": {
           "version": {
             "type": "integer",
+            "description": "Текущая версия заявления.",
             "format": "int32"
           },
           "state": {
             "type": "string",
+            "description": "Одобрено, Отклонено или На доработке.",
             "nullable": true
           },
           "comment": {
             "type": "string",
+            "description": "Комментарий для студента, обязателен.",
             "nullable": true
           },
           "amount": {
             "type": "number",
+            "description": "Сумма в рублях при одобрении (до 2 знаков после запятой).",
             "format": "double"
           },
           "start": {
             "type": "string",
+            "description": "Начало выплат (для материальной помощи — дата разовой выплаты).",
             "format": "date"
           },
           "end": {
             "type": "string",
+            "description": "Окончание выплат (для материальной помощи не учитывается).",
             "format": "date"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Решение сотрудника."
       },
       "DraftForm": {
         "type": "object",
         "properties": {
           "serviceId": {
             "type": "integer",
+            "description": "Услуга: 1 — академическая стипендия, 2 — социальная стипендия, 3 — материальная помощь.",
             "format": "int32"
           },
           "reason": {
             "type": "string",
+            "description": "Основание, до 1500 символов. Для социальной стипендии первая строка — «Категория: …».",
             "nullable": true
           },
           "version": {
             "type": "integer",
+            "description": "Текущая версия заявления (нужна при изменении, при создании не указывается).",
             "format": "int32"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Черновик заявления."
       },
       "LoginForm": {
         "type": "object",
         "properties": {
           "login": {
             "type": "string",
+            "description": "Email студента (электронная приёмная) или логин сотрудника: staff, finance.",
             "nullable": true
           },
           "password": {
             "type": "string",
+            "description": "Пароль.",
             "nullable": true
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Данные для входа."
       },
       "PeriodForm": {
         "type": "object",
         "properties": {
           "period": {
             "type": "string",
+            "description": "Любая дата внутри периода назначения; стипендия начисляется за весь месяц этой даты.",
             "format": "date"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Период начисления."
       },
       "VersionForm": {
         "type": "object",
         "properties": {
           "version": {
             "type": "integer",
+            "description": "Текущая version из последнего ответа сервера.",
             "format": "int32"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Версия заявления для защиты от одновременных изменений."
       }
     },
     "securitySchemes": {
       "Bearer": {
         "type": "http",
+        "description": "Токен из ответа POST /api/v1/auth/login (без слова Bearer). Сессия действует 2 часа.",
         "scheme": "bearer"
       }
     }
@@ -654,6 +904,28 @@
   "security": [
     {
       "Bearer": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Вход и профиль",
+      "description": "Вход и выход, профиль текущего пользователя, справочник услуг (виды стипендий и помощи)."
+    },
+    {
+      "name": "Заявления",
+      "description": "Заявления: создание черновика, отправка на проверку, список, карточка с историей и решение сотрудника."
+    },
+    {
+      "name": "Документы и бланки",
+      "description": "Бланки заявлений техникума (.docx) и сканы, приложенные к заявлению."
+    },
+    {
+      "name": "Уведомления и главная",
+      "description": "Уведомления студента о смене статусов и выплатах, сводка для главной страницы клиента."
+    },
+    {
+      "name": "Выплаты",
+      "description": "Назначения после одобрения, начисления по периодам и подтверждение учебных выплат (в банк ничего не отправляется)."
     }
   ]
 }

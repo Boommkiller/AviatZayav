@@ -19,13 +19,20 @@ public class Payment {
  [ConcurrencyCheck] public bool Paid {get;set;}
  public DateTime? PaidAt {get;set;}
 }
+/// <summary>Уведомление студенту.</summary>
 public class Notice {
+ /// <summary>Номер уведомления.</summary>
  public int Id {get;set;}
+ /// <summary>Студент.</summary>
  public int StudentId {get;set;}
+ /// <summary>Заявление, к которому относится уведомление.</summary>
  public int RequestId {get;set;}
  [JsonIgnore] public Request Request {get;set;}=null!;
+ /// <summary>Текст.</summary>
  public required string Text {get;set;}
+ /// <summary>Время (UTC).</summary>
  public DateTime Created {get;set;}=DateTime.UtcNow;
+ /// <summary>Прочитано.</summary>
  public bool Read {get;set;}
 }
 public class Audit {
