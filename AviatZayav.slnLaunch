@@ -2,7 +2,14 @@
   {
     "Name": "Api + Permaviat",
     "Projects": [
-      { "Path": "server\\Api\\Api.csproj", "Action": "Start" },
+      { "Path": "server\\Api\\Api.csproj", "Action": "Start", "DebugTarget": "Api" },
+      { "Path": "client\\Permaviat.csproj", "Action": "Start" }
+    ]
+  },
+  {
+    "Name": "Api (демо) + Permaviat",
+    "Projects": [
+      { "Path": "server\\Api\\Api.csproj", "Action": "Start", "DebugTarget": "Api (демо)" },
       { "Path": "client\\Permaviat.csproj", "Action": "Start" }
     ]
   }

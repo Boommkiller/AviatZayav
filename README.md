@@ -23,6 +23,17 @@
 
 Профиль Api использует SQLite в Data и каталог documents внутри него. Схема в docs/server/001-initial.sql. Инициализация EnsureCreated рассчитана на новую БД, не выполняет обновлений существующих схем. Не публиковать Data.
 Студенты в базе не создаются: студент входит по email и паролю [электронной приёмной](https://lx7dfnh2-5080.euw.devtunnels.ms/swagger/index.html), сервер проверяет признак isStudent и заводит профиль при первом входе. Адрес задаётся в StudentsApi:BaseUrl (server/Api/appsettings.json). Если задать StudentsApi:ServiceToken с ролью Officer или Admin, при входе подтягивается учебная группа. Сотрудник и бухгалтер входят по локальным логинам staff и finance, учебный пароль Demo-2026! задаётся при первом запуске (DemoPassword меняет его до создания БД). Демонстрационные студенты прежних версий удаляются из базы при запуске. Сессии на два часа в памяти процесса. Это учебная конфигурация для loopback.
+## Демо-режим (без электронной приёмной)
+Для показа без внешней системы выберите в Visual Studio профиль запуска **Api (демо) + Permaviat**. Если Visual Studio не подхватил профиль сервера, выберите для проекта Api профиль **Api (демо)** или задайте переменную StudentsApi__Mode=Demo. В демо-режиме студенты берутся из вымышленного списка (server/Api/Services/DemoStudents.cs), база хранится отдельно в Data/demo, на главной странице видна отметка «Реестр — Демо-приёмная».
+
+| Email | Пароль | Кто |
+| --- | --- | --- |
+| student@demo.local | Demo-2026! | Иванов Иван Иванович, ИСП-21-1, студент |
+| petrova@demo.local | Demo-2026! | Петрова Анна Игоревна, ИСП-22-2, студент |
+| applicant@demo.local | Demo-2026! | Орлов Никита Олегович, не зачислен — вход отклоняется |
+
+Сотрудник и бухгалтер — staff и finance с тем же паролем.
+
 ## Проверка в Swagger
 POST /api/v1/auth/login — тело {"login":"<email студента>","password":"<пароль электронной приёмной>"}. Скопировать значение token в Authorize. GET /api/v1/services. POST /api/v1/applications с {"serviceId":2,"reason":"Учебная справка"}. В POST /api/v1/applications/{id}/documents передать id, текущую version и PNG/JPG в поле file. Для POST /api/v1/applications/{id}/submit взять новую version из ответа загрузки. Проверить GET /api/v1/applications/{id}. Переключиться на staff через повторный вход и Authorize. Указать версию и решение. После одобрения роль finance видит назначения. Все денежные операции учебные.
 ## Подключения

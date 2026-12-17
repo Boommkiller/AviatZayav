@@ -9,6 +9,17 @@
         "Storage": "../../Data"
       },
       "applicationUrl": "http://127.0.0.1:5188"
+    },
+    "Api (демо)": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "swagger/index.html",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Storage": "../../Data/demo",
+        "StudentsApi__Mode": "Demo"
+      },
+      "applicationUrl": "http://127.0.0.1:5188"
     }
   }
 }
