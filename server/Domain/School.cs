@@ -1,3 +1,5 @@
+namespace AviatZayav.Domain;
+
 public class StudyGroup {public int Id {get;set;} public required string Code {get;set;}}
 public class Lesson {
  public int Id {get;set;}
