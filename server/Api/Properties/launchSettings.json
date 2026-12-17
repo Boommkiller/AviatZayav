@@ -1,0 +1,14 @@
+{
+  "profiles": {
+    "Api": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "swagger/index.html",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Storage": "../../Data"
+      },
+      "applicationUrl": "http://127.0.0.1:5188"
+    }
+  }
+}
