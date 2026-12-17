@@ -8,4 +8,13 @@ flowchart LR
  API --> Registry[Статус абитуриента]
  API --> Analysis[Шаблон проверки документов]
 ```
-Сервер и миграции находятся в ветке oskar, клиент и сценарий выступления в pavel. Проверка двух запущенных программ по HTTP на loopback. Для других машин требуется доверенный HTTPS. Внешние вызовы из коробки выключены.
+Проверка двух запущенных программ по HTTP на loopback. Для других машин требуется доверенный HTTPS. Внешние вызовы из коробки выключены.
+
+## Структура сервера
+| Папка | Содержимое |
+| --- | --- |
+| `server/Api/Controllers` | `PortalController` (общая основа: текущий пользователь, роли, история, уведомления, сверка статуса) и группы запросов: `AuthController` (вход, профиль, услуги), `ApplicationsController` (заявления и решение), `DocumentsController` (вложения), `FinanceController` (назначения и выплаты), `NotificationsController` (уведомления и главная). |
+| `server/Api/Contracts` | Тела запросов REST API. |
+| `server/Api/Services` | Внешние подключения и правила: `Registry`, `Analysis`, `Rules`, `ImageCheck`. |
+| `server/Api/Infrastructure` | `Database` (EF Core), `Seed`, `Sessions`, `Fault`, `ErrorHandling`. |
+| `server/Domain` | Сущности базы данных. |
