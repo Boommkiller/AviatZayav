@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Permaviat": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "AVIAT_SERVER": "http://127.0.0.1:5188"
+      }
+    }
+  }
+}

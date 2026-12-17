@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+<PropertyGroup><ApplicationIcon>Assets/College.ico</ApplicationIcon></PropertyGroup>
+<ItemGroup><Resource Include="Assets/Reference.png;Assets/College.png;Assets/College.ico"/></ItemGroup>
+</Project>

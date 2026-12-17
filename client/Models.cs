@@ -1,0 +1,15 @@
+namespace Permaviat;
+public record User(string Role,string Name,string Login,string? ApplicantId);
+public record Session(string Token,User User);
+public record Service(int Id,string Title,string Requirement);
+public record Grade(string Subject,int Mark,int Semester);
+public record Profile(User User,string? Group,List<Grade> Grades);
+public record Case(int Id,string Service,string Student,string State,string Message,string Check,int Version,string Reason,int ServiceId,DateTime Created);
+public record Change(int Id,int Version,string? Message);
+public record FileInfoDto(int Id,int Version);
+public record Event(string State,string Message,DateTime Created);
+public record Details(Case Item,List<FileInfoDto> Files,List<Event> History,List<Grade> Grades);
+public record Notice(int Id,int RequestId,string Text,bool Read,DateTime Created);
+public record Award(int Id,int RequestId,string Student,string Service,decimal Amount,DateOnly Start,DateOnly End);
+public record Payment(int Id,string Student,string Service,string State,decimal Amount,DateOnly Period,DateTime? PaidAt);
+public record Dashboard(List<Case> Applications,List<Payment> Payments,int Unread,string Registry);
