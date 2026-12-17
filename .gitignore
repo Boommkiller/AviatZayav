@@ -1,0 +1,17 @@
+bin/
+obj/
+.vs/
+*.user
+*.db*
+.env*
+!.env.example
+**/Data/
+logs/
+*.log
+appsettings.Local.json
+*.pfx
+*.pem
+*.key
+*.local.json
+*.tmp
+~$*
