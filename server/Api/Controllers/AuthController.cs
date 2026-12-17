@@ -4,14 +4,19 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace AviatZayav.Api.Controllers;
 
-/// <summary>Вход, выход, профиль и справочник услуг.</summary>
+/// <summary>Вход и выход, профиль текущего пользователя, справочник услуг (виды стипендий и помощи).</summary>
+[Tags("Вход и профиль")]
 [Route("api/v1")]
 public class AuthController : PortalController
 {
-    /// <summary>
-    /// Студент входит по email и паролю электронной приёмной (данные берутся из API студентов).
-    /// Сотрудник и бухгалтер входят по локальному логину.
-    /// </summary>
+    /// <summary>Вход в систему.</summary>
+    /// <remarks>Студент указывает в поле login свой email и пароль электронной приёмной — сервер проверяет их во внешнем API и пускает только зачисленных студентов (isStudent = true). Сотрудник входит логином staff, бухгалтер — finance. Токен из ответа вставьте в Authorize. Не более 30 попыток в минуту.</remarks>
+    /// <param name="input">Логин (email студента или логин сотрудника) и пароль.</param>
+    /// <response code="200">Вход выполнен: token — токен сессии на 2 часа, user — данные пользователя.</response>
+    /// <response code="401">Неверный логин, email или пароль.</response>
+    /// <response code="403">Учётная запись не является студентом техникума или заблокирована.</response>
+    /// <response code="429">Слишком много попыток входа, повторите через минуту.</response>
+    /// <response code="503">API электронной приёмной недоступен.</response>
     [HttpPost("auth/login"), EnableRateLimiting("login")]
     public async Task<object> Login(LoginForm input)
     {
@@ -55,6 +60,8 @@ public class AuthController : PortalController
         return new { token = Sessions.Issue(user.Id, external.Token), user };
     }
 
+    /// <summary>Выход: завершает текущую сессию.</summary>
+    /// <response code="200">Сессия завершена.</response>
     [HttpPost("auth/logout")]
     public object Logout()
     {
@@ -62,6 +69,9 @@ public class AuthController : PortalController
         return new { ok = true };
     }
 
+    /// <summary>Профиль текущего пользователя: данные, группа и итоговые оценки.</summary>
+    /// <response code="200">Профиль.</response>
+    /// <response code="401">Нет сессии или она истекла — выполните вход заново.</response>
     [HttpGet("me")]
     public object Profile()
     {
@@ -75,6 +85,9 @@ public class AuthController : PortalController
         };
     }
 
+    /// <summary>Список услуг: академическая стипендия (1), социальная стипендия (2), материальная помощь (3).</summary>
+    /// <response code="200">Услуги с требованиями к заявлению.</response>
+    /// <response code="401">Нет сессии или она истекла — выполните вход заново.</response>
     [HttpGet("services")]
     public object Services()
     {
@@ -82,6 +95,11 @@ public class AuthController : PortalController
         return Db.Services.OrderBy(x => x.Id).ToList();
     }
 
+    /// <summary>Требования к заявлению по выбранной услуге.</summary>
+    /// <param name="id">Номер услуги: 1, 2 или 3.</param>
+    /// <response code="200">Услуга и текст требований.</response>
+    /// <response code="401">Нет сессии или она истекла — выполните вход заново.</response>
+    /// <response code="404">Услуга не найдена.</response>
     [HttpGet("services/{id:int}/requirements")]
     public object Requirements(int id)
     {

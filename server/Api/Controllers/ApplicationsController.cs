@@ -2,14 +2,30 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AviatZayav.Api.Controllers;
 
-/// <summary>Заявления: черновик, отправка на проверку, список, карточка и решение сотрудника.</summary>
+/// <summary>Заявления: создание черновика, отправка на проверку, список, карточка с историей и решение сотрудника.</summary>
+[Tags("Заявления")]
 [Route("api/v1/applications")]
 public class ApplicationsController(Analysis analysis) : PortalController
 {
+    /// <summary>Список заявлений с фильтрами (по 100 на страницу).</summary>
+    /// <remarks>Студент видит только свои заявления, сотрудник — все, кроме черновиков.</remarks>
+    /// <param name="number">Номер заявления.</param>
+    /// <param name="state">Статус: Черновик, На доработке, На рассмотрении, Одобрено, Отклонено.</param>
+    /// <param name="service">Номер услуги: 1, 2 или 3.</param>
+    /// <param name="date">Дата подачи (ГГГГ-ММ-ДД).</param>
+    /// <param name="page">Номер страницы, с 1.</param>
+    /// <response code="200">Заявления, новые сверху.</response>
+    /// <response code="401">Нет сессии или она истекла — выполните вход заново.</response>
+    /// <response code="403">Недостаточно прав (доступно: student, staff).</response>
     [HttpGet]
     public object List(int? number, string? state, int? service, DateOnly? date, int page = 1) =>
         ApplicationList(number, state, service, date, page);
 
+    /// <summary>Карточка заявления: данные, история статусов, вложения и оценки студента.</summary>
+    /// <param name="id">Номер заявления.</param>
+    /// <response code="200">Карточка заявления.</response>
+    /// <response code="401">Нет сессии или она истекла — выполните вход заново.</response>
+    /// <response code="404">Заявление не найдено или недоступно.</response>
     [HttpGet("{id:int}")]
     public object Detail(int id)
     {
@@ -25,6 +41,13 @@ public class ApplicationsController(Analysis analysis) : PortalController
         };
     }
 
+    /// <summary>Создать черновик заявления (только студент).</summary>
+    /// <remarks>Для социальной стипендии первая строка основания — «Категория: …» (одна из категорий бланка). Для материальной помощи основание — причина обращения, она попадёт в бланк.</remarks>
+    /// <param name="input">Услуга и основание (до 1500 символов). Поле version не нужно.</param>
+    /// <response code="200">Черновик создан: id и version — их нужно передавать в следующих запросах.</response>
+    /// <response code="400">Не выбрана услуга или пустое основание.</response>
+    /// <response code="401">Нет сессии или она истекла — выполните вход заново.</response>
+    /// <response code="403">Недостаточно прав (доступно: student).</response>
     [HttpPost]
     public object Create(DraftForm input)
     {
@@ -36,6 +59,14 @@ public class ApplicationsController(Analysis analysis) : PortalController
         return new { r.Id, r.Version };
     }
 
+    /// <summary>Изменить основание в черновике или заявлении на доработке.</summary>
+    /// <param name="id">Номер заявления.</param>
+    /// <param name="input">Та же услуга, новое основание и текущая version.</param>
+    /// <response code="200">Сохранено, возвращена новая version.</response>
+    /// <response code="400">Нельзя сменить услугу или пустое основание.</response>
+    /// <response code="401">Нет сессии или она истекла — выполните вход заново.</response>
+    /// <response code="404">Заявление не найдено.</response>
+    /// <response code="409">Version устарела или заявление уже не редактируется.</response>
     [HttpPatch("{id:int}")]
     public object Edit(int id, DraftForm input)
     {
@@ -47,6 +78,16 @@ public class ApplicationsController(Analysis analysis) : PortalController
         return new { r.Id, r.Version };
     }
 
+    /// <summary>Отправить заявление на проверку.</summary>
+    /// <remarks>Сервер перепроверяет статус студента в API приёмной. Академическая стипендия уходит сотруднику для сверки по ведомости. Для социальной стипендии и материальной помощи последний скан проверяет GigaChat: при ошибке оформления (нет подписи, категории, причины, не тот бланк) заявление возвращается на доработку, иначе уходит сотруднику. Без файла — сразу на доработку.</remarks>
+    /// <param name="id">Номер заявления.</param>
+    /// <param name="form">Текущая version заявления.</param>
+    /// <response code="200">Результат: state (На рассмотрении / На доработке), check (вид проверки) и message (пояснение).</response>
+    /// <response code="401">Нет сессии или она истекла — выполните вход заново.</response>
+    /// <response code="403">Статус студента не подтверждён в электронной приёмной.</response>
+    /// <response code="404">Заявление не найдено.</response>
+    /// <response code="409">Version устарела или заявление уже отправлено.</response>
+    /// <response code="503">API электронной приёмной недоступен.</response>
     [HttpPost("{id:int}/submit")]
     public async Task<object> Submit(int id, VersionForm form)
     {
@@ -77,6 +118,16 @@ public class ApplicationsController(Analysis analysis) : PortalController
         return new { r.Id, r.Version, r.State, r.Message, r.Check };
     }
 
+    /// <summary>Решение сотрудника по заявлению «На рассмотрении».</summary>
+    /// <remarks>state: Одобрено, Отклонено или На доработке; comment обязателен. При одобрении нужны amount (до 2 знаков после запятой) и период start–end; для материальной помощи это разовая выплата на дату start. Одобрение создаёт назначение для бухгалтера.</remarks>
+    /// <param name="id">Номер заявления.</param>
+    /// <param name="form">Решение, комментарий, сумма, период и текущая version.</param>
+    /// <response code="200">Решение сохранено.</response>
+    /// <response code="400">Неверная сумма или период.</response>
+    /// <response code="401">Нет сессии или она истекла — выполните вход заново.</response>
+    /// <response code="403">Недостаточно прав (доступно: staff).</response>
+    /// <response code="404">Заявление не найдено.</response>
+    /// <response code="409">Version устарела или переход недоступен.</response>
     [HttpPost("{id:int}/decision")]
     public async Task<object> Decide(int id, DecisionForm form)
     {
