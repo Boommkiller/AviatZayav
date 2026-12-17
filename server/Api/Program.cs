@@ -29,7 +29,8 @@ builder.Services.AddDbContext<Database>(options =>
 // Сервисы приложения
 builder.Services.AddSingleton<Sessions>();
 builder.Services.AddHttpClient<StudentsApi>().ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
-builder.Services.AddHttpClient<Analysis>().ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddHttpClient<GigaChat>().ConfigurePrimaryHttpMessageHandler(sp => GigaChat.Handler(sp.GetRequiredService<IConfiguration>()));
+builder.Services.AddScoped<Analysis>();
 
 builder.Services.AddControllers();
 builder.Services.AddRateLimiter(o =>

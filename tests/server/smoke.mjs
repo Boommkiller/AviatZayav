@@ -4,7 +4,7 @@
 //   node tests/server/smoke.mjs --ui       — снимки окон WPF (нужна сборка client)
 // Использует только loopback, временную SQLite и имитацию API электронной приёмной.
 import http from 'node:http';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -90,6 +90,9 @@ async function test() {
     form.append('file', new Blob([blob], { type: 'image/png' }), 'demo.png');
     return call(`${p}/documents?version=${a.version}`, s, form, code);
   };
+  const blank = await call(p + '/blank', s, undefined, 200, undefined, true);
+  assert.equal(blank.subarray(0, 2).toString(), 'PK');
+  await call(p + '/blank', o, undefined, 404);
   await upload(Buffer.from('invalid'), 400);
   a = await upload(png);
   const q = 'documents/' + a.documentId;
@@ -99,7 +102,7 @@ async function test() {
   await call(p + '/submit', s, { version: a.version }, 409);
   assert.deepEqual(await call(q, t, undefined, 200, undefined, true), png);
   assert.equal((await call('applications?state=' + encodeURIComponent('На рассмотрении'), t))[0].check, b.check);
-  console.log('PASS wrong upload, replacement, manual fallback, ownership, stale submission');
+  console.log('PASS blank .docx, wrong upload, replacement, manual fallback, ownership, stale submission');
 
   const decision = { state: 'Одобрено', comment: 'test', amount: 12500, start: '2026-01-01', end: '2026-02-28', version: b.version };
   await call(p + '/decision', s, decision, 403); await call(p + '/decision', t, decision); await call(p + '/decision', t, decision, 409);
@@ -152,8 +155,12 @@ try {
   if (ui) {
     const out = resolve('docs/screens');
     if (!existsSync(out)) mkdirSync(out, { recursive: true });
-    const r = spawnSync('dotnet', ['client/bin/Debug/net8.0-windows/Permaviat.dll', '--verify', out], { env, stdio: 'inherit', timeout: 60000 });
-    if (r.status !== 0) throw new Error('WPF verify failed');
+    // Асинхронный запуск: имитация API студентов должна отвечать, пока работает окно
+    const wpf = spawn('dotnet', ['client/bin/Debug/net8.0-windows/Permaviat.dll', '--verify', out], { env, stdio: 'inherit' });
+    const timer = setTimeout(() => wpf.kill(), 90000);
+    const code = await new Promise(r => wpf.on('exit', r));
+    clearTimeout(timer);
+    if (code !== 0) throw new Error('WPF verify failed, см. docs/screens/error.txt');
     console.log('PASS WPF', out);
   } else await test();
 } catch (e) {

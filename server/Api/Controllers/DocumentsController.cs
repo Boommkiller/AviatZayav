@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
 
@@ -39,6 +40,18 @@ public class DocumentsController : PortalController
             throw;
         }
         return new { r.Id, r.Version, documentId = doc.Id };
+    }
+
+    /// <summary>Бланк заявления (.docx), заполненный данными студента и основанием из черновика.</summary>
+    [HttpGet("applications/{id:int}/blank")]
+    public IActionResult Blank(int id)
+    {
+        var u = Me("student", "staff");
+        var r = Visible(u).Include(x => x.Student).ThenInclude(x => x.Group).SingleOrDefault(x => x.Id == id)
+                ?? throw new Fault(404, "Заявление не найдено.");
+        var bytes = ApplicationBlank.Fill(r.ServiceId, r.Student.Name, r.Student.Group?.Code, r.Reason,
+                                          DateOnly.FromDateTime(DateTime.Today));
+        return File(bytes, ApplicationBlank.MimeType, $"Заявление_{r.Id}.docx");
     }
 
     [HttpGet("documents/{id:int}")]
