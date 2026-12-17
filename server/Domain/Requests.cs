@@ -1,5 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
+
+namespace AviatZayav.Domain;
+
 public class Request {
  public int Id {get;set;}
  public int StudentId {get;set;}
